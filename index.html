@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Breast Cancer Treatment Matching Exercise</title>
+<style type="text/css">body {
+      font-family: Arial, sans-serif;
+      padding: 30px;
+      background-color: #f7f2fa;
+      color: #33004d;
+    }
+
+    /* PURPLE-THEMED GENERAL BUTTON */
+    button {
+      margin-bottom: 20px;
+      padding: 10px 25px;
+      font-size: 16px;
+      margin-right: 10px;
+      background-color: #660099;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover:not(:disabled) {
+      background-color: #7f22b3;
+    }
+
+    button:disabled {
+      background-color: #a377c9;
+      cursor: not-allowed;
+    }
+
+    /* PHASE LABEL */
+    #phaseDisplay {
+      font-size: 22px;
+      font-weight: bold;
+      margin-bottom: 10px;
+      color: #660099;
+    }
+
+    /* DISCUSSION + TIMER BOXES */
+    #discussionNote, #countdownTimer {
+      border: 2px solid #660099;
+      padding: 15px;
+      border-radius: 10px;
+      background-color: #f3e6fa;
+      margin-top: 10px;
+      margin-bottom: 10px;
+    }
+
+    #discussionNote {
+      font-size: 18px;
+      font-weight: bold;
+    }
+
+    #countdownTimer {
+      font-size: 20px;
+      font-weight: bold;
+      text-align: center;
+    }
+
+    /* FINAL BIG PURPLE BOX */
+    #finalMessage {
+      display: none;
+      border: 3px solid #660099;
+      background-color: #f3e6fa;
+      padding: 25px;
+      border-radius: 12px;
+      font-size: 20px;
+      font-weight: bold;
+      color: #33004d;
+      margin-top: 20px;
+      text-align: center;
+    }
+
+    /* SELECTION COUNTER */
+    #selectionCounter {
+      font-weight: bold;
+      font-size: 16px;
+      margin-bottom: 15px;
+      color: #660099;
+    }
+
+    /* GRID STYLING */
+    .container {
+      display: grid;
+      grid-template-columns: 200px repeat(6, minmax(0, 1fr));
+      gap: 10px;
+      align-items: center;
+    }
+
+    .header, .label {
+      font-weight: bold;
+      color: #4b0066;
+    }
+
+    .box {
+      padding: 10px;
+      border: 2px solid #b78bd9;
+      text-align: center;
+      cursor: pointer;
+      user-select: none;
+      overflow-wrap: anywhere;
+      background-color: #faf5ff;
+      border-radius: 6px;
+      transition: 0.2s;
+    }
+
+    .box:hover {
+      background-color: #f0e1ff;
+      border-color: #660099;
+    }
+
+    .selected {
+      background-color: #e2c6ff;
+      border-color: #660099;
+      font-weight: bold;
+    }
+
+    .revealed {
+      background-color: #cda8ff;
+      color: #000000;
+      font-weight: bold;
+      border-color: #660099;
+      cursor: default;
+    }
+</style>
+</head>
+<body>
+<!-- Purple Header Banner -->
+<div style="background-color: #660099; padding: 15px; border-radius: 10px; text-align: center; margin-bottom: 20px;">
+<h2 style="color: white; font-size: 24px; margin: 0;"><strong>Breast Cancer Treatment Matching Exercise</strong></h2>
+</div>
+<!-- Scenario Overview - Soft Lavender -->
+
+<div style="background-color: #f5e9ff; border-radius: 10px; padding: 15px; margin-bottom: 15px;">
+<p style="margin: 0; color:#000000;">You will work in small groups to determine the most appropriate treatment for five different patients with breast cancer. Each patient has unique clinical details, including demographics, family history, tumour characteristics, genetic mutations, and other health conditions.</p>
+
+<p style="margin-top: 10px; color:#000000;">Your challenge is to match each patient to the correct treatment plan from a list of possible therapies.</p>
+</div>
+<!-- How the Exercise Works - Soft Lavender -->
+
+<div style="background-color: #f5e9ff; border-radius: 10px; padding: 15px; margin-bottom: 15px;">
+<p style="margin: 0; color:#660099; font-weight:bold;">How the Exercise Works</p>
+
+<ul style="margin-top: 8px; padding-left: 20px; color:#000000;">
+	<li>The team will play in rounds.</li>
+	<li>At the start, you will only see basic patient details: name and sex.</li>
+	<li>There are 30 pieces of hidden information across the five patients (tumour receptor status, BRCA status, other mutations, family history, other conditions and age).</li>
+	<li>Across 3 reveal rounds, your team will get to reveal 8 pieces of information per round (24 total).</li>
+	<li>Discuss the next set of reveals carefully before the next round.</li>
+	<li>You will not see all the data — choose your reveals carefully!</li>
+</ul>
+</div>
+<!-- Treatment Options - Pastel Blue -->
+
+<div style="background-color: #d9ecff; border-radius: 10px; padding: 15px; margin-bottom: 0;">
+<p style="margin: 0; color:#003366; font-weight:bold;">Treatment options to choose from are:</p>
+
+<div><span style="color:#000000;">A. Letrozole</span></div>
+
+<div><span style="color:#000000;">B. Letrozole + ovarian suppression</span></div>
+
+<div><span style="color:#000000;">C. Trastuzumab + docetaxel</span></div>
+
+<div><span style="color:#000000;">D. Trastuzumab + anthracycline</span></div>
+
+<div><span style="color:#000000;">E. PARP inhibitor (olaparib)</span></div>
+
+<div><span style="color:#000000;">F. Tamoxifen</span></div>
+
+<div><span style="color:#000000;">G. Alpelisib (PI3K inhibitor) + endocrine therapy</span></div>
+</div>
+
+<div id="phaseDisplay">Phase 1 of 3</div>
+
+<div id="discussionNote">&nbsp;</div>
+
+<div id="countdownTimer">&nbsp;</div>
+
+<div><button type="button" id="revealBtn" onclick="revealAnswers()">Reveal</button>
+
+<div id="selectionCounter">Selections: 0 / 8</div>
+<!-- FINAL MESSAGE BOX (HIDDEN UNTIL PHASE 3 COMPLETE) -->
+
+<div id="finalMessage">Now discuss and finalise the treatment options for each patient, ready for a simultaneous reveal.</div>
+
+<div class="container">
+<div>&nbsp;</div>
+
+<div class="header">Age</div>
+
+<div class="header">Family History</div>
+
+<div class="header">ER/PR/HER2</div>
+
+<div class="header">BRCA Status</div>
+
+<div class="header">Other Mutation</div>
+
+<div class="header">Other Conditions (full names)</div>
+
+<div class="label">Sarah Goldstein, F</div>
+
+<div class="box" id="Sarah-age" onclick="toggleSelect(this)">Select</div>
+
+<div class="box" id="Sarah-history" onclick="toggleSelect(this)">Select</div>
+
+<div class="box" id="Sarah-ERPRHER2" onclick="toggleSelect(this)">Select</div>
+
+<div class="box" id="Sarah-BRCA" onclick="toggleSelect(this)">Select</div>
+
+<div class="box" id="Sarah-othermutation" onclick="toggleSelect(this)">Select</div>
+
+<div class="box" id="Sarah-othercondition" onclick="toggleSelect(this)">Select</div>
+
+<div class="label">Margaret O’Donnell, F</div>
+
+<div class="box" id="margaret-age" onclick="toggleSelect(this)">Select</div>
+
+<div class="box" id="margaret-history" onclick="toggleSelect(this)">Select</div>
+
+<div class="box" id="margaret-ERPRHER2" onclick="toggleSelect(this)">Select</div>
+
+<div class="box" id="margaret-BRCA" onclick="toggleSelect(this)">Select</div>
+
+<div class="box" id="margaret-othermutation" onclick="toggleSelect(this)">Select</div>
+
+<div class="box" id="margaret-othercondition" onclick="toggleSelect(this)">Select</div>
+
+<div class="label">Rachel Cohen, F</div>
+
+<div class="box" id="rachel-age" onclick="toggleSelect(this)">Select</div>
+
+<div class="box" id="rachel-history" onclick="toggleSelect(this)">Select</div>
+
+<div class="box" id="rachel-ERPRHER2" onclick="toggleSelect(this)">Select</div>
+
+<div class="box" id="rachel-BRCA" onclick="toggleSelect(this)">Select</div>
+
+<div class="box" id="rachel-othermutation" onclick="toggleSelect(this)">Select</div>
+
+<div class="box" id="rachel-othercondition" onclick="toggleSelect(this)">Select</div>
+
+<div class="label">David Thompson, M</div>
+
+<div class="box" id="david-age" onclick="toggleSelect(this)">Select</div>
+
+<div class="box" id="david-history" onclick="toggleSelect(this)">Select</div>
+
+<div class="box" id="david-ERPRHER2" onclick="toggleSelect(this)">Select</div>
+
+<div class="box" id="david-BRCA" onclick="toggleSelect(this)">Select</div>
+
+<div class="box" id="david-othermutation" onclick="toggleSelect(this)">Select</div>
+
+<div class="box" id="david-othercondition" onclick="toggleSelect(this)">Select</div>
+
+<div class="label">Eleanor Smith, F</div>
+
+<div class="box" id="eleanor-age" onclick="toggleSelect(this)">Select</div>
+
+<div class="box" id="eleanor-history" onclick="toggleSelect(this)">Select</div>
+
+<div class="box" id="eleanor-ERPRHER2" onclick="toggleSelect(this)">Select</div>
+
+<div class="box" id="eleanor-BRCA" onclick="toggleSelect(this)">Select</div>
+
+<div class="box" id="eleanor-othermutation" onclick="toggleSelect(this)">Select</div>
+
+<div class="box" id="eleanor-othercondition" onclick="toggleSelect(this)">Select</div>
+</div>
+<script>
+const data = {
+  'Sarah-age': "42",
+  'Sarah-history': "Mother: ovarian cancer",
+  'Sarah-ERPRHER2': "ER+, PR+, HER2–",
+  'Sarah-BRCA': "Negative",
+  'Sarah-othermutation': "None",
+  'Sarah-othercondition': "Non-alcoholic fatty liver disease with mild fibrosis",
+
+  'margaret-age': "67",
+  'margaret-history': "None",
+  'margaret-ERPRHER2': "ER–, PR–, HER2+",
+  'margaret-BRCA': "Negative",
+  'margaret-othermutation': "None",
+  'margaret-othercondition': "Essential hypertension, treated with an ACE inhibitor and mild left ventricular systolic dysfunction (LVEF 50%)",
+
+  'rachel-age': "35",
+  'rachel-history': "Sister: breast cancer at age 33",
+  'rachel-ERPRHER2': "Triple negative",
+  'rachel-BRCA': "BRCA1 positive",
+  'rachel-othermutation': "None",
+  'rachel-othercondition': "Major depressive disorder, treated with a selective serotonin reuptake inhibitor (SSRI)",
+
+  'david-age': "55",
+  'david-history': "None",
+  'david-ERPRHER2': "ER+, PR+, HER2–",
+  'david-BRCA': "Negative",
+  'david-othermutation': "None",
+  'david-othercondition': "Type II diabetes mellitus, managed with metformin",
+
+  'eleanor-age': "59",
+  'eleanor-history': "Daughter with ER+ breast cancer",
+  'eleanor-ERPRHER2': "ER+, PR–, HER2–",
+  'eleanor-BRCA': "Negative",
+  'eleanor-othermutation': "PIK3CA H1047R mutation positive",
+  'eleanor-othercondition': "Healthy however breast cancer progressed having been on letrozole and ribociclib.",
+};
+
+function toggleSelect(element) {
+  if (roundsRevealed >= 3 || element.classList.contains('revealed')) return;
+
+  const selectedBoxes = Array.from(document.querySelectorAll('.box'))
+    .filter(el => el.classList.contains('selected') && !el.classList.contains('revealed'));
+
+  if (!element.classList.contains('selected') && selectedBoxes.length >= 8) {
+    alert('You can only select up to 8 options per phase.');
+    return;
+  }
+
+  if (element.classList.contains('selected')) {
+    element.classList.remove('selected');
+    element.textContent = 'Select';
+  } else {
+    element.classList.add('selected');
+    element.textContent = 'Unselect';
+  }
+
+  updateCounter();
+}
+
+function updateCounter() {
+  const selected = Array.from(document.querySelectorAll('.box'))
+    .filter(el => el.classList.contains('selected') && !el.classList.contains('revealed'));
+
+  document.getElementById('selectionCounter').textContent =
+    `Selections: ${selected.length} / 8`;
+}
+
+let roundsRevealed = 0;
+
+function revealAnswers() {
+  const revealBtn = document.getElementById('revealBtn');
+  if (revealBtn.disabled || roundsRevealed >= 3) return;
+
+  const phaseDisplay = document.getElementById('phaseDisplay');
+  const countdownDisplay = document.getElementById('countdownTimer');
+  const discussionNote = document.getElementById('discussionNote');
+  const finalMessage = document.getElementById('finalMessage');
+
+  for (let key in data) {
+    const el = document.getElementById(key);
+    if (el.classList.contains('selected')) {
+      el.classList.remove('selected');
+      el.classList.add('revealed');
+      el.textContent = data[key];
+      el.style.cursor = 'default';
+    }
+  }
+  updateCounter();
+
+  roundsRevealed++;
+  revealBtn.disabled = true;
+
+  // The third reveal completes the exercise immediately.
+  // No interval is created after this branch.
+  if (roundsRevealed >= 3) {
+    phaseDisplay.textContent = "Phase 3 of 3 — Complete";
+    revealBtn.textContent = "All phases complete";
+    discussionNote.textContent = "";
+    countdownDisplay.textContent = "";
+    discussionNote.style.display = "none";
+    countdownDisplay.style.display = "none";
+    finalMessage.style.display = "block";
+    return;
+  }
+
+  // Only the first two reveals start a countdown.
+  let delay = 30;
+  discussionNote.textContent = "Now discuss your selections while the next round unlocks…";
+  countdownDisplay.textContent = `Next round in ${delay} seconds`;
+
+  const countdown = setInterval(() => {
+    delay--;
+    if (delay <= 0) {
+      clearInterval(countdown);
+      discussionNote.textContent = "";
+      countdownDisplay.textContent = "";
+      phaseDisplay.textContent = `Phase ${roundsRevealed + 1} of 3`;
+      revealBtn.disabled = false;
+      revealBtn.textContent = "Reveal";
+    } else {
+      countdownDisplay.textContent = `Next round in ${delay} seconds`;
+    }
+  }, 1000);
+}
+</script></div>
+
+</body>
+</html>
